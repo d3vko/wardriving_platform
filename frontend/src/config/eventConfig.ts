@@ -26,9 +26,13 @@ export const appConfig = {
   logoUrl: (import.meta.env.VITE_EVENT_LOGO_URL || "").trim(),
   logoAlt: (import.meta.env.VITE_EVENT_LOGO_ALT || "Event logo").trim(),
   logoLinkUrl: (import.meta.env.VITE_EVENT_LOGO_LINK_URL || "").trim(),
-  logoLinkLabel: (import.meta.env.VITE_EVENT_LOGO_LINK_LABEL || "Open event website").trim(),
+  logoLinkLabel: (import.meta.env.VITE_EVENT_LOGO_LINK_LABEL || "Repositorio oficial de la plataforma").trim(),
   androidAppV1Url: (import.meta.env.VITE_ANDROID_APP_V1_URL || "").trim(),
-  androidAppV1Label: (import.meta.env.VITE_ANDROID_APP_V1_LABEL || "Android PoC v1").trim(),
+  androidAppV1Label: (
+    import.meta.env.VITE_ANDROID_APP_V1_LABEL || "App del evento v1 (Android + Kotlin)"
+  ).trim(),
   androidAppV2Url: (import.meta.env.VITE_ANDROID_APP_V2_URL || "").trim(),
-  androidAppV2Label: (import.meta.env.VITE_ANDROID_APP_V2_LABEL || "Android PoC v2").trim(),
+  androidAppV2Label: (
+    import.meta.env.VITE_ANDROID_APP_V2_LABEL || "App del evento v2 (Android + Flutter)"
+  ).trim(),
 }
