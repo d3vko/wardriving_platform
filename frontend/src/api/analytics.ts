@@ -118,6 +118,13 @@ export async function fetchByVendor(
   return fetchAnalyticsQuery(scope, 'by-vendor', params)
 }
 
+export async function fetchByGeo(
+  scope: AnalyticsScope,
+  params: AnalyticsQueryParams,
+): Promise<AnalyticsResult> {
+  return fetchAnalyticsQuery(scope, 'by-geo', params)
+}
+
 export async function fetchByAuthor(
   params: Omit<AnalyticsQueryParams, 'author'>,
 ): Promise<AnalyticsResult> {

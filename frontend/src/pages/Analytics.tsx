@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Alert, Button, Card, DatePicker, Space, Spin, Table, Tabs, Tooltip, Typography } from 'antd'
+import { Alert, Button, Card, DatePicker, Space, Table, Tabs, Tooltip, Typography } from 'antd'
 import { BarChartOutlined, CalendarOutlined, ReloadOutlined } from '@ant-design/icons'
-import { Column } from '@ant-design/plots'
 import dayjs, { type Dayjs } from 'dayjs'
+import { AnalyticsBarChart, type AnalyticsChartDatum } from '@/components/analytics/AnalyticsBarChart'
+import { AnalyticsChartCard } from '@/components/analytics/AnalyticsChartCard'
+import { AnalyticsPieChart } from '@/components/analytics/AnalyticsPieChart'
+import { GeoHierarchyChart } from '@/components/analytics/GeoHierarchyChart'
 import { useAuth } from '@/context/AuthContext'
 import {
   ANALYTICS_DEFAULTS,
@@ -12,18 +15,13 @@ import {
   fetchAuthModes,
   fetchByAuthor,
   fetchByDevice,
+  fetchByGeo,
   fetchBySignal,
   fetchByVendor,
   fetchDetail,
 } from '@/api/analytics'
 import { dateInputToDayRangeIso, isoToDateInputValue } from '@/utils/datetimeLocal'
-import { RF_VILLAGE } from '@/theme'
-import { useThemeMode } from '@/context/ThemeModeContext'
-
-interface ChartData {
-  label: string
-  value: number
-}
+type ChartData = AnalyticsChartDatum
 
 interface DetailRow extends AnalyticsRow {
   mac?: string | null
@@ -61,34 +59,28 @@ function BarChartCard({
   loading: boolean
   error: string | null
 }) {
-  const { isDarkMode } = useThemeMode()
-  const axisFill = isDarkMode ? RF_VILLAGE.textSecondary : '#434343'
   return (
-    <Card title={title} style={{ height: '100%' }}>
-      {loading ? (
-        <div style={{ display: 'flex', justifyContent: 'center', padding: 32 }}>
-          <Spin />
-        </div>
-      ) : error ? (
-        <Alert type="error" message={error} />
-      ) : data.length === 0 ? (
-        <Typography.Paragraph type="secondary" style={{ textAlign: 'center' }}>
-          Sin datos
-        </Typography.Paragraph>
-      ) : (
-        <Column
-          data={data}
-          xField="label"
-          yField="value"
-          height={280}
-          color={RF_VILLAGE.purple}
-          axis={{
-            x: { labelFill: axisFill, titleFill: axisFill },
-            y: { labelFill: axisFill, titleFill: axisFill },
-          }}
-        />
-      )}
-    </Card>
+    <AnalyticsChartCard title={title} loading={loading} error={error} isEmpty={data.length === 0}>
+      <AnalyticsBarChart data={data} />
+    </AnalyticsChartCard>
+  )
+}
+
+function PieChartCard({
+  title,
+  data,
+  loading,
+  error,
+}: {
+  title: string
+  data: ChartData[]
+  loading: boolean
+  error: string | null
+}) {
+  return (
+    <AnalyticsChartCard title={title} loading={loading} error={error} isEmpty={data.length === 0}>
+      <AnalyticsPieChart data={data} />
+    </AnalyticsChartCard>
   )
 }
 
@@ -142,6 +134,7 @@ interface AnalyticsState {
   bySignal: ChartData[]
   byVendor: ChartData[]
   byAuthor: ChartData[]
+  byGeo: AnalyticsRow[]
   detail: DetailRow[]
   loading: boolean
   errors: Record<string, string>
@@ -153,6 +146,7 @@ const INITIAL_STATE: AnalyticsState = {
   bySignal: [],
   byVendor: [],
   byAuthor: [],
+  byGeo: [],
   detail: [],
   loading: false,
   errors: {},
@@ -189,6 +183,7 @@ export default function Analytics() {
         ? fetchByAuthor({ first_seen_start: range.startIso, first_seen_end: range.endIso })
         : Promise.resolve(null),
       fetchDetail(scope, params),
+      fetchByGeo(scope, params),
     ])
 
     const errors: Record<string, string> = {}
@@ -212,6 +207,7 @@ export default function Analytics() {
       byVendor: toChartData(getRows(results[3], 'byVendor'), 'vendor', 'qty_by_vendor'),
       byAuthor: toChartData(getRows(results[4], 'byAuthor'), 'uploaded_by', 'qty_by_author'),
       detail: getRows(results[5], 'detail') as DetailRow[],
+      byGeo: getRows(results[6], 'byGeo'),
     })
   }, [scope, startDateInput, endDateInput, tab, user?.username])
 
@@ -275,12 +271,12 @@ export default function Analytics() {
 
       <Space direction="vertical" size="large" style={{ width: '100%', marginBottom: 24 }}>
         <BarChartCard title="Authentication modes" data={state.authModes} loading={state.loading} error={state.errors.authModes ?? null} />
-        <BarChartCard title="Devices" data={state.byDevice} loading={state.loading} error={state.errors.byDevice ?? null} />
-        <BarChartCard title="Signal strength" data={state.bySignal} loading={state.loading} error={state.errors.bySignal ?? null} />
+        <PieChartCard title="Devices" data={state.byDevice} loading={state.loading} error={state.errors.byDevice ?? null} />
+        <PieChartCard title="Signal strength" data={state.bySignal} loading={state.loading} error={state.errors.bySignal ?? null} />
         {tab === 'global' ? (
           <BarChartCard title="Contributors" data={state.byAuthor} loading={state.loading} error={state.errors.byAuthor ?? null} />
         ) : (
-          <BarChartCard title="Vendors" data={state.byVendor} loading={state.loading} error={state.errors.byVendor ?? null} />
+          <PieChartCard title="Vendors" data={state.byVendor} loading={state.loading} error={state.errors.byVendor ?? null} />
         )}
         {tab === 'global' && (
           <BarChartCard
@@ -290,6 +286,14 @@ export default function Analytics() {
             error={state.errors.byVendor ?? null}
           />
         )}
+        <AnalyticsChartCard
+          title="Geo classification"
+          loading={state.loading}
+          error={state.errors.byGeo ?? null}
+          isEmpty={state.byGeo.length === 0}
+        >
+          <GeoHierarchyChart rows={state.byGeo} />
+        </AnalyticsChartCard>
       </Space>
 
       <Card title="Record detail" extra="At most 250 rows (server-limited query)">

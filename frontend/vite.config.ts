@@ -34,7 +34,8 @@ export default defineConfig({
       output: {
         manualChunks: {
           vendor: ['react', 'react-dom', 'react-router-dom'],
-          antd: ['antd', '@ant-design/icons', '@ant-design/plots'],
+          antd: ['antd', '@ant-design/icons'],
+          mui: ['@mui/x-charts', '@mui/material', '@emotion/react', '@emotion/styled'],
         },
       },
     },

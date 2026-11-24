@@ -1,8 +1,10 @@
 import { Button, Card, Space, Tag, Typography } from 'antd'
-import { WifiOutlined } from '@ant-design/icons'
+import { AndroidOutlined, GithubOutlined, WifiOutlined } from '@ant-design/icons'
 import { appConfig } from '@/config/eventConfig'
 
 export default function Home() {
+  const hasAndroidLinks = Boolean(appConfig.androidAppV1Url || appConfig.androidAppV2Url)
+
   return (
     <div>
       <div className="page-title-row">
@@ -38,12 +40,45 @@ export default function Home() {
             </div>
           )}
 
-          {appConfig.logoLinkUrl && (
-            <div style={{ marginTop: 16 }}>
-              <Button href={appConfig.logoLinkUrl} target="_blank" rel="noreferrer">
+          <Space wrap style={{ marginTop: 16 }}>
+            {appConfig.logoLinkUrl && (
+              <Button
+                icon={<GithubOutlined />}
+                href={appConfig.logoLinkUrl}
+                target="_blank"
+                rel="noreferrer"
+              >
                 {appConfig.logoLinkLabel}
               </Button>
-            </div>
+            )}
+            {appConfig.androidAppV1Url && (
+              <Button
+                type="primary"
+                icon={<AndroidOutlined />}
+                href={appConfig.androidAppV1Url}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {appConfig.androidAppV1Label}
+              </Button>
+            )}
+            {appConfig.androidAppV2Url && (
+              <Button
+                type="primary"
+                icon={<AndroidOutlined />}
+                href={appConfig.androidAppV2Url}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {appConfig.androidAppV2Label}
+              </Button>
+            )}
+          </Space>
+
+          {hasAndroidLinks && (
+            <Typography.Paragraph type="secondary" style={{ marginTop: 12, marginBottom: 0 }}>
+              Las apps Android se descargan desde las releases de GitHub (APK / artefactos publicados).
+            </Typography.Paragraph>
           )}
         </Card>
       </Space>
