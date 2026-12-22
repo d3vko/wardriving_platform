@@ -420,6 +420,25 @@ Both endpoints:
 
 ------------------------------------------------------------------------
 
+# 🔎 Explorer & Analytics data prerequisites
+
+The **Explorer** (`/explorer`) and **Analytics** pages read from reference data that is **not** shipped in the repo.
+Load it once per environment (these commands download files from the internet):
+
+```bash
+# 1) Administrative boundaries (geoBoundaries CGAZ, CC BY 4.0) -> city / region / country
+docker compose exec -T wardrive python wardrive/manage.py import_geoboundaries --region americas
+# 2) Re-resolve city/region/country for points already stored
+docker compose exec -T wardrive python wardrive/manage.py backfill_geos_labels --table all --force
+# 3) IEEE OUI list (MA-L) -> vendor names
+docker compose exec -T wardrive python wardrive/manage.py import_ieee
+```
+
+Without (1)-(2) the geo chart and zones show only "Unknown"; without (3) vendors show as "Not found yet".
+See [docs/geos-adm-hierarchy.md](docs/geos-adm-hierarchy.md) for details.
+
+Analytics SQL (`analytics/queries/`) is compiled into the image: run `docker compose build analytics` after changing it.
+
 # 📈 Metabase Setup
 
 There is no fully automatic provisioner yet. Manual steps:
