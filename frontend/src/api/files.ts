@@ -1,4 +1,4 @@
-import { apiFetch } from './client'
+import { apiFetch, apiFetchBlob } from './client'
 
 export interface DeviceSource {
   value: string
@@ -56,4 +56,50 @@ export async function uploadFiles(
   }
 
   return uploaded
+}
+
+/** One of the caller's own uploads, as returned by GET /files-uploaded/. */
+export interface MyFile {
+  id: number
+  name: string | null
+  size: number | null
+  device_source: string
+  is_procesed: boolean
+  hash_sha256: string | null
+  created_at: string
+  download_url: string
+}
+
+export interface Paginated<T> {
+  count: number
+  next: string | null
+  previous: string | null
+  results: T[]
+}
+
+export interface ListMyFilesParams {
+  page?: number
+  pageSize?: number
+  deviceSource?: string
+}
+
+export function listMyFiles({ page = 1, pageSize = 20, deviceSource }: ListMyFilesParams = {}): Promise<
+  Paginated<MyFile>
+> {
+  const qs = new URLSearchParams({ page: String(page), page_size: String(pageSize) })
+  if (deviceSource) qs.set('device_source', deviceSource)
+  return apiFetch<Paginated<MyFile>>(`/files-uploaded/?${qs.toString()}`)
+}
+
+/** Downloads the original file through the authenticated API (the browser cannot send the JWT on a plain link). */
+export async function downloadMyFile(file: Pick<MyFile, 'id' | 'name'>): Promise<void> {
+  const blob = await apiFetchBlob(`/files-uploaded/${file.id}/download/`)
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = file.name ?? `file-${file.id}`
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  URL.revokeObjectURL(url)
 }

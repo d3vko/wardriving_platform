@@ -134,3 +134,12 @@ export function NavKmlIcon() {
     </NavSvg>
   )
 }
+
+/** Carpeta abierta: archivos subidos. */
+export function NavFilesIcon() {
+  return (
+    <NavSvg>
+      <path d="M3.6 5.2A1.6 1.6 0 0 1 5.2 3.6h4.1c.4 0 .8.2 1.1.5l1.2 1.3h7.2a1.6 1.6 0 0 1 1.6 1.6v1.2H6.4a1.6 1.6 0 0 0-1.5 1.1L3.6 13V5.2Zm1.3 5.5a.4.4 0 0 1 .4-.3h15.6a.4.4 0 0 1 .4.5l-1.8 7.6a1.6 1.6 0 0 1-1.6 1.2H5.6a1.6 1.6 0 0 1-1.5-2l.8-7Z" />
+    </NavSvg>
+  )
+}

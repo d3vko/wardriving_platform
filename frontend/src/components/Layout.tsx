@@ -7,6 +7,7 @@ import { useThemeMode } from '@/context/ThemeModeContext'
 import {
   NavAnalyticsIcon,
   NavBrandIcon,
+  NavFilesIcon,
   NavHomeIcon,
   NavKmlIcon,
   NavLteIcon,
@@ -34,6 +35,7 @@ const navItems: NavItem[] = [
   { key: 'lte', label: 'Wardriving LTE', path: '/map', mapMode: 'lte', icon: <NavLteIcon /> },
   { key: 'analytics', label: 'Analytics', path: '/analytics', icon: <NavAnalyticsIcon /> },
   { key: 'upload', label: 'Upload', path: '/upload', icon: <NavUploadIcon /> },
+  { key: 'files', label: 'My files', path: '/files', icon: <NavFilesIcon /> },
   { key: 'downloads', label: 'KML downloads', path: '/downloads', icon: <NavKmlIcon /> },
 ]
 
