@@ -31,9 +31,15 @@ function formatNumber(v: number): string {
 export function AnalyticsPieChart({
   data,
   height = 280,
+  selected = null,
+  onSelect,
 }: {
   data: AnalyticsPieDatum[]
   height?: number
+  /** Etiqueta seleccionada (el resto de rebanadas se atenúa). */
+  selected?: string | null
+  /** Si se pasa, las rebanadas y la leyenda son clicables. */
+  onSelect?: (label: string) => void
 }) {
   const { isDarkMode } = useThemeMode()
 
@@ -71,9 +77,16 @@ export function AnalyticsPieChart({
     <ThemeProvider theme={muiTheme}>
       <div style={{ position: 'relative' }}>
         <PieChart
+          onItemClick={onSelect ? (_e, item) => {
+            const label = slices[item.dataIndex]?.label
+            if (label) onSelect(label)
+          } : undefined}
           series={[
             {
-              data: slices,
+              data: slices.map((d) => ({
+                ...d,
+                color: selected && selected !== d.label ? `${d.color}55` : d.color,
+              })),
               innerRadius: 70,
               outerRadius: 110,
               paddingAngle: 1,
@@ -93,6 +106,7 @@ export function AnalyticsPieChart({
           margin={{ top: 8, bottom: 8, left: 8, right: 8 }}
           slotProps={{
             legend: {
+              onItemClick: onSelect ? (_e: unknown, item: { label?: unknown }) => onSelect(String(item.label)) : undefined,
               direction: 'vertical',
               position: { vertical: 'middle', horizontal: 'start' },
               sx: { color: textColor, fontSize: 12 },
@@ -105,6 +119,7 @@ export function AnalyticsPieChart({
             },
           }}
           sx={{
+            ...(onSelect ? { '& .MuiPieArc-root': { cursor: 'pointer' }, '& .MuiChartsLegend-series': { cursor: 'pointer' } } : {}),
             '& .MuiChartsArcLabel-root': { fill: textColor, fontSize: 11 },
           }}
         />

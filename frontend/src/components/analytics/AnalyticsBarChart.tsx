@@ -20,18 +20,25 @@ function formatValue(v: number | null): string {
   return new Intl.NumberFormat().format(v)
 }
 
-export function AnalyticsBarChart({ data }: { data: AnalyticsChartDatum[] }) {
+export function AnalyticsBarChart({
+  data,
+  keepOrder = false,
+}: {
+  data: AnalyticsChartDatum[]
+  /** Respeta el orden recibido (series temporales, cubetas) y muestra todas las barras. */
+  keepOrder?: boolean
+}) {
   const { isDarkMode } = useThemeMode()
   const [showAll, setShowAll] = useState(false)
 
   const sorted = useMemo(
-    () => [...data].sort((a, b) => b.value - a.value),
-    [data],
+    () => (keepOrder ? [...data] : [...data].sort((a, b) => b.value - a.value)),
+    [data, keepOrder],
   )
 
   const visible = useMemo(
-    () => (showAll ? sorted : sorted.slice(0, DEFAULT_VISIBLE)),
-    [sorted, showAll],
+    () => (showAll || keepOrder ? sorted : sorted.slice(0, DEFAULT_VISIBLE)),
+    [sorted, showAll, keepOrder],
   )
 
   const height = Math.min(MAX_HEIGHT, Math.max(MIN_HEIGHT, visible.length * ROW_HEIGHT + 96))
