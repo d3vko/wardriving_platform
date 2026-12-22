@@ -1,21 +1,25 @@
+import dayjs from 'dayjs'
+
 const ANALYTICS_API = (import.meta.env.VITE_ANALYTICS_API_URL || '/analytics/api').replace(
   /\/$/,
   '',
 )
 
+/** Default date filter: from the 1st of the month 3 months ago to today (recomputed on every page load). */
+const rangeEnd = dayjs().endOf('day')
+const rangeStart = rangeEnd.subtract(3, 'month').startOf('month')
+
+const MIN_DATE =
+  import.meta.env.VITE_ANALYTICS_MIN_DATE ||
+  import.meta.env.VITE_ANALYTICS_DEFAULT_START_DATE ||
+  '2025-01-01T00:00:00-06:00'
+
 export const ANALYTICS_DEFAULTS = {
-  startDate:
-    import.meta.env.VITE_ANALYTICS_DEFAULT_START_DATE || '2025-01-01T00:00:00-06:00',
-  endDate:
-    import.meta.env.VITE_ANALYTICS_DEFAULT_END_DATE || '2026-05-30T00:00:00-06:00',
-  minDate:
-    import.meta.env.VITE_ANALYTICS_MIN_DATE ||
-    import.meta.env.VITE_ANALYTICS_DEFAULT_START_DATE ||
-    '2025-01-01T00:00:00-06:00',
-  maxDate:
-    import.meta.env.VITE_ANALYTICS_MAX_DATE ||
-    import.meta.env.VITE_ANALYTICS_DEFAULT_END_DATE ||
-    '2026-05-30T00:00:00-06:00',
+  startDate: rangeStart.toISOString(),
+  endDate: rangeEnd.toISOString(),
+  // Lower bound still comes from the build env; upper bound is always "today" so new data is never excluded.
+  minDate: MIN_DATE,
+  maxDate: rangeEnd.toISOString(),
 }
 
 export type AnalyticsScope = 'self-analytics' | 'global-analytics'
@@ -24,6 +28,9 @@ export interface AnalyticsQueryParams {
   first_seen_start: string
   first_seen_end: string
   author?: string
+  security?: string
+  ssid?: string
+  kind?: string
 }
 
 export interface AnalyticsRow {
@@ -76,6 +83,15 @@ export async function fetchAnalyticsQuery(
   })
   if (params.author) {
     searchParams.set('author', params.author)
+  }
+  if (params.kind) {
+    searchParams.set('kind', params.kind)
+  }
+  if (params.ssid) {
+    searchParams.set('ssid', params.ssid)
+  }
+  if (params.security) {
+    searchParams.set('security', params.security)
   }
 
   const url = `${ANALYTICS_API}/queries/${scope}/${query}?${searchParams.toString()}`
