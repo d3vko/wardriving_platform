@@ -13,6 +13,8 @@ import Upload from '@/pages/Upload'
 import Analytics from '@/pages/Analytics'
 import WardrivingMap from '@/pages/WardrivingMap'
 import KmlDownloads from '@/pages/KmlDownloads'
+import MyFiles from '@/pages/MyFiles'
+import Explorer from '@/pages/Explorer'
 
 function AppRoutes() {
   const router = useMemo(
@@ -34,6 +36,8 @@ function AppRoutes() {
               { path: 'map', element: <WardrivingMap /> },
               { path: 'analytics', element: <Analytics /> },
               { path: 'upload', element: <Upload /> },
+              { path: 'files', element: <MyFiles /> },
+              { path: 'explorer', element: <Explorer /> },
               { path: 'downloads', element: <KmlDownloads /> },
               { path: '*', element: <Navigate to="/" replace /> },
             ],

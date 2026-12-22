@@ -86,7 +86,18 @@ def resolve_geos_labels_for_ids(
         )
         adm3_isos = [r[0] for r in cursor.fetchall()]
 
-        adm3_lateral = ""
+        # Cuando no hay ADM3 vivo, el resto del SQL igual referencia `adm3.*`
+        # (p. ej. `adm3.city IS NULL` en el lateral de ADM2). Se define un
+        # `adm3` vacío para que la consulta sea válida y se resuelva por ADM2.
+        adm3_lateral = """
+            LEFT JOIN LATERAL (
+                SELECT
+                    NULL::text AS city,
+                    NULL::text AS parent_region,
+                    NULL::text AS country,
+                    NULL::text AS country_iso
+            ) AS adm3 ON TRUE
+        """
         adm3_params: list = []
         if adm3_isos:
             adm3_lateral = """

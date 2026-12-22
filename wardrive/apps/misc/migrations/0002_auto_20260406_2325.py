@@ -9,6 +9,8 @@ class Migration(migrations.Migration):
 
     dependencies = [
         ('misc', '0001_initial'),
+        # The view created here joins the `vendor` table.
+        ('vendors', '0001_initial'),
     ]
 
     operations = [

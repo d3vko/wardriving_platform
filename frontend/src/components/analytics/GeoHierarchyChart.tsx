@@ -5,6 +5,7 @@ import { useThemeMode } from '@/context/ThemeModeContext'
 import type { AnalyticsRow } from '@/api/analytics'
 
 interface RegionNode {
+  key: string
   name: string
   total: number
   color: string
@@ -43,6 +44,19 @@ const FALLBACK_COLORS = [
   '#F7C41F',
 ]
 
+/** Máximo de ciudades por región; el resto se agrupa como "Otras". */
+const MAX_CITIES_PER_REGION = 12
+const OTHERS_LABEL = 'Otras'
+
+/** Países sintéticos que devuelve la consulta cuando un punto no se pudo clasificar. */
+const UNRESOLVED_COUNTRIES = new Set(['Sin ubicación', 'Fuera de cobertura'])
+
+/** geoBoundaries usa nombres históricos; se muestran los actuales. */
+const REGION_ALIASES: Record<string, string> = {
+  'Distrito Federal': 'Ciudad de México',
+  Mexico: 'Estado de México',
+}
+
 function formatNumber(v: number): string {
   return new Intl.NumberFormat().format(v)
 }
@@ -55,20 +69,27 @@ export function GeoHierarchyChart({ rows }: { rows: AnalyticsRow[] }) {
     let total = 0
 
     for (const r of rows) {
-      const region = String(r.region ?? 'Unknown')
-      const city = String(r.city ?? 'Unknown')
+      const country = String(r.country ?? '')
+      const iso = String(r.country_iso ?? '')
+      const unresolved = UNRESOLVED_COUNTRIES.has(country)
+      const rawRegion = String(r.region ?? 'Unknown')
+      const region = unresolved ? country : (REGION_ALIASES[rawRegion] ?? rawRegion)
+      const city = unresolved ? country : String(r.city ?? 'Unknown')
       const qty = Number(r.qty_by_geo ?? 0)
       total += qty
 
-      let node = byRegion.get(region)
+      // La región se identifica junto con su país: evita mezclar estados homónimos.
+      const key = `${iso || country}|${region}`
+      let node = byRegion.get(key)
       if (!node) {
         node = {
-          name: region,
+          key,
+          name: !unresolved && iso ? `${region} (${iso})` : region,
           total: 0,
-          color: REGION_COLORS[region] ?? '',
+          color: unresolved ? '#9AA0A6' : (REGION_COLORS[region] ?? ''),
           cities: [],
         }
-        byRegion.set(region, node)
+        byRegion.set(key, node)
       }
       node.total += qty
       const existing = node.cities.find((c) => c.name === city)
@@ -80,6 +101,13 @@ export function GeoHierarchyChart({ rows }: { rows: AnalyticsRow[] }) {
     sorted.forEach((node, i) => {
       if (!node.color) node.color = FALLBACK_COLORS[i % FALLBACK_COLORS.length]
       node.cities.sort((a, b) => b.value - a.value)
+      if (node.cities.length > MAX_CITIES_PER_REGION) {
+        const rest = node.cities.splice(MAX_CITIES_PER_REGION - 1)
+        node.cities.push({
+          name: `${OTHERS_LABEL} (${rest.length})`,
+          value: rest.reduce((acc, c) => acc + c.value, 0),
+        })
+      }
     })
 
     return { regions: sorted, grandTotal: total }
@@ -114,7 +142,7 @@ export function GeoHierarchyChart({ rows }: { rows: AnalyticsRow[] }) {
           const regionPct = (region.total / grandTotal) * 100
           return (
             <div
-              key={region.name}
+              key={region.key}
               style={{
                 flexGrow: region.total,
                 flexBasis: 0,
@@ -187,7 +215,7 @@ export function GeoHierarchyChart({ rows }: { rows: AnalyticsRow[] }) {
         })}
       </div>
       <Typography.Text type="secondary" style={{ fontSize: 11, color: textColor }}>
-        Agregado por región y ciudad a partir de la clasificación geográfica.
+        Agregado por país, región y ciudad. En gris: puntos sin coordenadas o fuera de la cobertura de límites cargados.
       </Typography.Text>
     </div>
   )
