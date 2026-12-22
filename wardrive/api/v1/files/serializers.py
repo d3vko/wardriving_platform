@@ -1,4 +1,7 @@
+import os
+
 from rest_framework import serializers
+from rest_framework.reverse import reverse
 from drf_yasg import openapi
 from drf_yasg.utils import swagger_serializer_method
 
@@ -18,6 +21,49 @@ class FileUploadedListSerializer(serializers.ModelSerializer):
         model = FilesUploaded
         fields = "__all__"
         read_only_fields = ["created_at"]
+
+
+class FileUploadedReadSerializer(serializers.ModelSerializer):
+    """
+    Read-only view of the caller's own uploads. Exposes a stable API download URL
+    instead of the raw storage URL (which may point to an internal MinIO host).
+    """
+
+    name = serializers.SerializerMethodField()
+    size = serializers.SerializerMethodField()
+    download_url = serializers.SerializerMethodField()
+
+    class Meta:
+        model = FilesUploaded
+        fields = [
+            "id",
+            "name",
+            "size",
+            "device_source",
+            "is_procesed",
+            "hash_sha256",
+            "created_at",
+            "download_url",
+        ]
+        read_only_fields = fields
+
+    def get_name(self, obj):
+        return os.path.basename(obj.source.name) if obj.source else None
+
+    def get_size(self, obj):
+        # Never fail a listing because one object is missing/unreachable in storage.
+        try:
+            return obj.source.size if obj.source else None
+        except Exception:
+            return None
+
+    def get_download_url(self, obj):
+        request = self.context.get("request")
+        return reverse(
+            "rest:files-uploaded-download",
+            kwargs={"pk": obj.pk},
+            request=request,
+        )
 
 
 class MultipleFileUploadedCreateSerializer(serializers.Serializer):
