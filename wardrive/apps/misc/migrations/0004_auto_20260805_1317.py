@@ -9,6 +9,8 @@ class Migration(migrations.Migration):
 
     dependencies = [
         ('misc', '0003_wardrivingmobileview'),
+        # Uses vendor.prefix_oui (added in vendors.0002).
+        ('vendors', '0002_vendors_prefix_oui_vendors_vendor_prefix_oui_idx'),
     ]
 
     operations = [

@@ -9,6 +9,8 @@ class Migration(migrations.Migration):
 
     dependencies = [
         ("wardriving", "0013_wardriving_wardriving_up_mac_ch_alv"),
+        # The view created here joins the `vendor` table.
+        ("vendors", "0001_initial"),
     ]
 
     operations = [
